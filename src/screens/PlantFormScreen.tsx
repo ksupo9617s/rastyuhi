@@ -133,9 +133,8 @@ export function PlantFormScreen() {
       if (draft.photoFile) {
         const blob = await compressImage(draft.photoFile)
         if (photoId) await repo.deletePhoto(photoId)
-        photoId = createId()
-        await repo.savePhoto({
-          id: photoId,
+        photoId = await repo.savePhoto({
+          id: createId(),
           blob,
           mimeType: blob.type || 'image/jpeg',
           createdAt: now.toISOString(),

@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { createPlantRepository, type PlantRepository } from '../storage'
+import { useAuthState } from './AuthState'
+import type { PlantRepository } from '../storage'
 import type { Plant, Reminder, UiPrefs } from '../types'
 
 interface AppStateValue {
@@ -24,9 +25,8 @@ interface AppStateValue {
 
 const AppStateContext = createContext<AppStateValue | null>(null)
 
-const repo = createPlantRepository()
-
 export function AppStateProvider({ children }: { children: ReactNode }) {
+  const { repo, localMode, session, configured } = useAuthState()
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [plants, setPlants] = useState<Plant[]>([])
@@ -45,10 +45,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setReminders(nextReminders)
     setPrefs(nextPrefs)
     setHasDemo(demo)
-  }, [])
+  }, [repo])
 
   useEffect(() => {
     let cancelled = false
+    setReady(false)
+    setError(null)
+    if (configured && !session) {
+      setPlants([])
+      setReminders([])
+      setReady(true)
+      return
+    }
     ;(async () => {
       try {
         await repo.init()
@@ -60,13 +68,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       } catch (cause) {
         if (!cancelled) {
           setError(cause instanceof Error ? cause.message : 'Не удалось открыть данные')
+          setReady(true)
         }
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [refresh])
+  }, [repo, refresh, configured, session, localMode])
 
   const setShelfView = useCallback(
     async (view: UiPrefs['shelfView']) => {
@@ -74,7 +83,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       await repo.setPrefs(next)
       setPrefs(next)
     },
-    [prefs],
+    [prefs, repo],
   )
 
   const value = useMemo(
@@ -89,7 +98,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       refresh,
       setShelfView,
     }),
-    [ready, error, plants, reminders, prefs, hasDemo, refresh, setShelfView],
+    [ready, error, plants, reminders, prefs, hasDemo, repo, refresh, setShelfView],
   )
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
