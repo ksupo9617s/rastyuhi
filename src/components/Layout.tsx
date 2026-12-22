@@ -1,6 +1,6 @@
-import { BookOpen, CalendarDays, MessageCircle, Sprout } from 'lucide-react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { HeaderSprig } from './illustrations'
+import { BookOpen, CalendarDays, MessageCircle, Sprout, UserRound } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useAuthState } from '../context/AuthState'
 
 const TABS = [
   { to: '/', label: 'Полка', icon: Sprout, end: true },
@@ -18,10 +18,11 @@ const TITLES: Record<string, string> = {
 
 export function Layout() {
   const location = useLocation()
-  const hideChrome = location.pathname.startsWith('/plants')
+  const { configured, localMode } = useAuthState()
+  const hideChrome = location.pathname.startsWith('/plants') || location.pathname === '/profile'
   const title =
     TITLES[location.pathname] ??
-    (location.pathname.startsWith('/guide/') ? 'Справочник' : 'Растюхи')
+    (location.pathname.startsWith('/guide/') ? 'Справочник' : 'Зелёный дом')
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
@@ -29,12 +30,28 @@ export function Layout() {
         <header className="safe-top sticky top-0 z-20 bg-bg/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-lg items-end justify-between px-4 pb-3">
             <div>
-              <p className="text-xs tracking-[0.18em] text-muted uppercase">Растюхи</p>
+              <p className="text-xs tracking-[0.12em] text-muted">Зелёный дом</p>
               <h1 className="text-[28px] leading-tight font-semibold">{title}</h1>
             </div>
-            <HeaderSprig className="mb-1 h-10 w-20" />
+            <Link
+              to="/profile"
+              className="pressable mb-1 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-2 text-sm text-primary shadow-[var(--shadow-card)]"
+            >
+              <UserRound size={16} />
+              Профиль
+            </Link>
           </div>
         </header>
+      )}
+
+      {!hideChrome && localMode && (
+        <div className="mx-auto max-w-lg px-4 pb-2">
+          <div className="rounded-2xl bg-chip px-3 py-2 text-xs leading-5 text-primary">
+            {configured
+              ? 'Локальный режим: войдите, чтобы хранить полку в своём аккаунте.'
+              : 'Локальный режим: ключи Supabase не заданы, данные остаются на этом устройстве.'}
+          </div>
+        </div>
       )}
 
       <main className={hideChrome ? '' : 'tabbar-pad'}>

@@ -52,6 +52,15 @@ export interface UiPrefs {
   shelfView: 'grid' | 'list'
 }
 
+export interface Profile {
+  id: string
+  displayName: string
+  bio: string
+  avatarUrl: string | null
+  role: 'user' | 'admin'
+  isBanned: boolean
+}
+
 export interface PlantDraft {
   name: string
   cultivar: string

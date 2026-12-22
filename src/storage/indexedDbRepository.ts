@@ -72,8 +72,9 @@ export class IndexedDbPlantRepository implements PlantRepository {
     )
   }
 
-  async savePhoto(photo: PlantPhoto): Promise<void> {
+  async savePhoto(photo: PlantPhoto): Promise<string> {
     await withStore(this.requireDb(), STORES.photos, 'readwrite', (store) => putValue(store, photo))
+    return photo.id
   }
 
   async deletePhoto(id: string): Promise<void> {
@@ -180,6 +181,16 @@ export class IndexedDbPlantRepository implements PlantRepository {
   async hasDemo(): Promise<boolean> {
     const plants = await this.listPlants()
     return plants.some((plant) => plant.isDemo)
+  }
+
+  async getStats(): Promise<{ plantCount: number; completedCount: number }> {
+    const plants = await this.listPlants()
+    let completedCount = 0
+    for (const plant of plants) {
+      const history = await this.listHistory(plant.id)
+      completedCount += history.filter((event) => event.kind !== 'created' && event.kind !== 'note').length
+    }
+    return { plantCount: plants.length, completedCount }
   }
 
   async getPrefs(): Promise<UiPrefs> {

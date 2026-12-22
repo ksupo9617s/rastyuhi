@@ -13,7 +13,7 @@ export interface PlantRepository {
   savePlant(plant: Plant): Promise<void>
   deletePlant(id: string): Promise<void>
   getPhoto(id: string): Promise<PlantPhoto | undefined>
-  savePhoto(photo: PlantPhoto): Promise<void>
+  savePhoto(photo: PlantPhoto): Promise<string>
   deletePhoto(id: string): Promise<void>
   listReminders(plantId?: string): Promise<Reminder[]>
   saveReminder(reminder: Reminder): Promise<void>
@@ -27,4 +27,5 @@ export interface PlantRepository {
   hasDemo(): Promise<boolean>
   getPrefs(): Promise<UiPrefs>
   setPrefs(prefs: UiPrefs): Promise<void>
+  getStats(): Promise<{ plantCount: number; completedCount: number }>
 }
