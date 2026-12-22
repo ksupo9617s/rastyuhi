@@ -21,7 +21,7 @@ export function Layout() {
   const hideChrome = location.pathname.startsWith('/plants')
   const title =
     TITLES[location.pathname] ??
-    (location.pathname.startsWith('/guide/') ? 'Справочник' : 'Растюхи')
+    (location.pathname.startsWith('/guide/') ? 'Справочник' : 'Зелёный дом')
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
@@ -29,7 +29,7 @@ export function Layout() {
         <header className="safe-top sticky top-0 z-20 bg-bg/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-lg items-end justify-between px-4 pb-3">
             <div>
-              <p className="text-xs tracking-[0.18em] text-muted uppercase">Растюхи</p>
+              <p className="text-xs tracking-[0.12em] text-muted">Зелёный дом</p>
               <h1 className="text-[28px] leading-tight font-semibold">{title}</h1>
             </div>
             <HeaderSprig className="mb-1 h-10 w-20" />

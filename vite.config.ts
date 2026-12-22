@@ -18,8 +18,8 @@ export default defineConfig({
         'icon-512-maskable.png',
       ],
       manifest: {
-        name: 'Растюхи',
-        short_name: 'Растюхи',
+        name: 'Зелёный дом',
+        short_name: 'Зелёный дом',
         description: 'Личный трекер комнатных растений',
         lang: 'ru',
         start_url: '/',
